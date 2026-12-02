@@ -157,8 +157,8 @@
         function taskScore(t) { return examState.ex.tasks[t].parts.reduce((s, p, i) => s + (partCorrect(t, i) ? p.points : 0), 0); }
         function taskComplete(t) { return examState.ex.tasks[t].parts.every((_, i) => partAnswered(t, i)); }
         function isLocked(t) { return examState.submitted || !!examState.checked[t]; }
-        function answeredCount() { return examState.ex.tasks.reduce((s, t, ti) => s + t.parts.filter((_, pi) => partAnswered(ti, pi)).length, 0); }
-        function partsCount() { return examState.ex.tasks.reduce((s, t) => s + t.parts.length, 0); }
+        function examAnsweredCount() { return examState.ex.tasks.reduce((s, t, ti) => s + t.parts.filter((_, pi) => partAnswered(ti, pi)).length, 0); }
+        function examPartsCount() { return examState.ex.tasks.reduce((s, t) => s + t.parts.length, 0); }
 
         // ---------- Ansicht einer Klausur ----------
         function renderExam() {
@@ -184,7 +184,7 @@
                                 <div class="flex items-center gap-3 flex-wrap">
                                     <span class="exam-live ${paused ? 'paused' : ''}"><span class="dot"></span> ${paused ? 'Pausiert' : 'Timer läuft'}</span>
                                     <span class="font-mono-letter text-xl font-extrabold" id="exam-head-clock">${fmtClock(timerLeft())}</span>
-                                    <span class="text-sm text-slate-600" id="exam-head-count">${answeredCount()} von ${partsCount()} Antworten</span>
+                                    <span class="text-sm text-slate-600" id="exam-head-count">${examAnsweredCount()} von ${examPartsCount()} Antworten</span>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
                                     <button type="button" class="btn btn-ghost btn-sm" onclick="toggleExamPause()">${paused ? '<i class="fa-solid fa-play"></i> Weiter' : '<i class="fa-solid fa-pause"></i> Pause'}</button>
@@ -212,7 +212,7 @@
                                 <button type="button" class="btn btn-ghost" onclick="restartExam()"><i class="fa-solid fa-arrows-rotate"></i> Neu versuchen</button>
                                 <button type="button" class="btn btn-primary" onclick="closeExam()">Zur Übersicht</button>
                             </div>` : `
-                            <span class="text-sm text-slate-600"><span id="exam-foot-count">${answeredCount()} von ${partsCount()}</span> Antworten eingetragen – du kannst jederzeit abgeben.</span>
+                            <span class="text-sm text-slate-600"><span id="exam-foot-count">${examAnsweredCount()} von ${examPartsCount()}</span> Antworten eingetragen – du kannst jederzeit abgeben.</span>
                             <button type="button" class="btn btn-primary" onclick="finishExam(false)"><i class="fa-solid fa-flag-checkered"></i> Klausur abgeben</button>`}
                     </div>
                 </div>
@@ -343,7 +343,7 @@
 
         function updateExamCounts() {
             if (!examState) return;
-            const a = answeredCount(), n = partsCount();
+            const a = examAnsweredCount(), n = examPartsCount();
             const head = $('exam-head-count'), foot = $('exam-foot-count');
             if (head) head.textContent = `${a} von ${n} Antworten`;
             if (foot) foot.textContent = `${a} von ${n}`;
@@ -564,7 +564,7 @@
         function finishExam(auto) {
             if (!examState || examState.submitted) return;
             if (auto) { submitExamNow(true); return; }
-            const empty = partsCount() - answeredCount();
+            const empty = examPartsCount() - examAnsweredCount();
             examAsk({
                 icon: '🏁',
                 title: 'Klausur jetzt abgeben?',
