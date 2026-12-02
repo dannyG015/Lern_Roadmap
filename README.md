@@ -1,6 +1,6 @@
 # EduMaster
 
-Lern-App für die 8. Klasse (Erdkunde · Deutsch · Chemie · Mathe) – gelernt wird **auf dem iPad**, online über **GitHub Pages**.
+Lern-App für die 8. Klasse (Erdkunde · Deutsch · Chemie · Mathe · PGW) – gelernt wird **auf dem iPad**, online über **GitHub Pages**.
 Gepflegt wird sie mit der **Werkbank** (`D:\Apps\Werkbank`, App-Kennung `edumaster`).
 
 ## Aufbau
@@ -16,6 +16,9 @@ EduMaster\
 │   ├── 3c_data_mathe.js    Mathe: 7 Level, 20 Übungen, Puzzle, Spickzettel (Buch S. 18–19, 26–33 + Checkliste)
 │   ├── 3d_mathe_labor.js   Mathe-Labor (Graph-Detektiv, Knack die Box, Gleichungs-/Term-Trainer, Dreiecke, Trapez)
 │   ├── 3e_data_mathe_klausuren.js  Mathe: 3 Probeklausuren (je 45 min, 40 Punkte, mit Lösungswegen)
+│   ├── 3f_data_pgw.js      PGW: 9 Level, 20 Übungen, Puzzle, Spickzettel (Checkliste; Quellen: GG, HmbSG, bpb, hamburg.de)
+│   ├── 3g_pgw_labor.js     PGW-Labor (Wahl-Detektiv, Stimmzettel Hamburg, Volksentscheid-Spiel, Schule, Operatoren, Text-Check)
+│   ├── 3h_data_pgw_klausuren.js    PGW: 3 Probeklausuren (je 45 min, 40 Punkte, mit Schreibaufgabe)
 │   ├── 4_labor_original.js Geo-Labor, DIN-5008-Trainer, Unterlagen-Analyse
 │   ├── 5_app.js            Navigation, Roadmap, Quiz, Videos, Fortschritts-Code
 │   ├── 5b_feedback.js      Feedback-Dialog
@@ -32,7 +35,7 @@ EduMaster\
 
 ```
 python tools\build.py        # nur bauen
-python tools\check_app.py    # bauen + 37 Prüfungen (Daten, Syntax, Sicherheit, iPad)
+python tools\check_app.py    # bauen + 44 Prüfungen (Daten, Syntax, Sicherheit, iPad)
 ```
 
 ## Veröffentlichen (GitHub Pages)
@@ -49,6 +52,9 @@ Jedes neue Kapitel bekommt am Ende der Roadmap **2–3 Probeklausuren** (Reiter 
 Erdkunde, Deutsch und Chemie bleiben bewusst ohne.
 
 - Antworten iPad-tauglich: **Zahlen eintippen** (`num`), Terme/Gleichungen/Begriffe **auswählen** (`choice`, `select`).
+- **Schreibaufgaben** (`text`, z. B. in PGW): freier Text, nach dem Prüfen Musterlösung und **Selbstcheck** – je abgehaktem
+  Merkmal ein Punkt (`rubric`, so viele Einträge wie Punkte). Die Note passt sich auch nach dem Abgeben noch an.
+- Abbildungen: Graphen (`graph`, `graphs`) und Säulendiagramme (`bars`).
 - **Abgeben jederzeit** – auch mit leeren oder falschen Antworten (eigener Dialog „Klausur jetzt abgeben?“).
 - **Prüfen** einer Aufgabe, sobald alles ausgefüllt ist. Der **Lösungsweg** lässt sich jederzeit aufklappen; vor dem Prüfen wird
   das als „👀 Lösung angesehen“ vermerkt, und so ein Durchgang zählt nicht als Bestwert.

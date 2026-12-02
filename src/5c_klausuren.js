@@ -114,7 +114,7 @@
         function newExamState(ex) {
             examState = {
                 subj: currentSubject, id: ex.id, key: examKey(currentSubject, ex.id), ex,
-                answers: {}, checked: {}, submitted: false, result: null, openSol: {}, peeked: {}, hints: {},
+                answers: {}, checked: {}, submitted: false, result: null, openSol: {}, peeked: {}, hints: {}, rubric: {},
                 orders: ex.tasks.map(t => t.parts.map(p => (p.options && !p.keepOrder) ? shuffle(p.options.map((_, i) => i)) : (p.options || []).map((_, i) => i)))
             };
         }
@@ -145,7 +145,17 @@
         }
         function partAnswered(t, p) {
             const v = examState.answers[`${t}-${p}`];
-            return v !== undefined && String(v).trim() !== '';
+            const min = examState.ex.tasks[t].parts[p].type === 'text' ? 10 : 1;
+            return v !== undefined && String(v).trim().length >= min;
+        }
+        // Punkte einer Teilaufgabe: Schreibaufgaben über die Selbstcheck-Liste (je Kriterium 1 Punkt)
+        function partPoints(t, p) {
+            const part = examState.ex.tasks[t].parts[p];
+            if (part.type === 'text') {
+                const r = examState.rubric[`${t}-${p}`] || {};
+                return Math.min(part.points, Object.keys(r).filter(k => r[k]).length);
+            }
+            return partCorrect(t, p) ? part.points : 0;
         }
         function partCorrect(t, p) {
             const part = examState.ex.tasks[t].parts[p];
@@ -154,7 +164,7 @@
             if (part.type === 'num') return Math.abs(parseNum(v) - part.answer) <= (part.tol != null ? part.tol : 0.005);
             return +v === part.correct;
         }
-        function taskScore(t) { return examState.ex.tasks[t].parts.reduce((s, p, i) => s + (partCorrect(t, i) ? p.points : 0), 0); }
+        function taskScore(t) { return examState.ex.tasks[t].parts.reduce((s, p, i) => s + partPoints(t, i), 0); }
         function taskComplete(t) { return examState.ex.tasks[t].parts.every((_, i) => partAnswered(t, i)); }
         function isLocked(t) { return examState.submitted || !!examState.checked[t]; }
         function examAnsweredCount() { return examState.ex.tasks.reduce((s, t, ti) => s + t.parts.filter((_, pi) => partAnswered(ti, pi)).length, 0); }
@@ -228,6 +238,7 @@
             if (r.timeText) notes.push(`Bearbeitungszeit: ${r.timeText}`);
             if (r.hints) notes.push(`💡 ${r.hints} Tipp${r.hints === 1 ? '' : 's'} genutzt`);
             if (r.peeks) notes.push(`👀 bei ${r.peeks} Aufgabe${r.peeks === 1 ? '' : 'n'} vorher die Lösung angesehen – zählt nicht als Bestwert`);
+            if (st.ex.tasks.some(t => t.parts.some(p => p.type === 'text'))) notes.push('✍️ Schreibaufgaben: Punkte vergibst du selbst über den Selbstcheck – die Note passt sich an');
             return `
                 <div class="exam-result">
                     <div class="flex flex-wrap items-center gap-5">
@@ -282,10 +293,24 @@
             const key = `${ti}-${pi}`, val = st.answers[key];
             const locked = isLocked(ti);
             const ok = locked ? partCorrect(ti, pi) : null;
-            const mark = locked ? `<span class="exam-mark ${ok ? 'ok' : 'bad'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${ok ? `+${p.points}` : '0'} P.</span>` : `<span class="text-[11px] font-bold text-slate-400">${p.points} P.</span>`;
+            let mark = locked ? `<span class="exam-mark ${ok ? 'ok' : 'bad'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${ok ? `+${p.points}` : '0'} P.</span>` : `<span class="text-[11px] font-bold text-slate-400">${p.points} P.</span>`;
+            if (p.type === 'text' && locked) {
+                const pts = partPoints(ti, pi);
+                mark = `<span class="exam-mark ${pts === p.points ? 'ok' : pts === 0 ? 'bad' : 'mid'}"><i class="fa-solid fa-list-check"></i> ${pts} / ${p.points} P.</span>`;
+            }
             const hintBtn = p.hint ? `<button type="button" class="exam-hint-btn ${st.hints[key] ? 'on' : ''}" onclick="toggleExamHint('${key}')" aria-expanded="${st.hints[key] ? 'true' : 'false'}">💡 ${st.hints[key] ? 'Tipp ausblenden' : 'Tipp'}</button>` : '';
             let control = '';
-            if (p.type === 'num') {
+            if (p.type === 'text') {
+                const r = st.rubric[key] || {};
+                control = `
+                    <textarea class="exam-text" rows="7" maxlength="2000" data-key="${key}" oninput="examInput(this)" ${locked ? 'disabled' : ''} placeholder="Schreibe hier deinen Text …" aria-label="Deine Antwort"></textarea>
+                    ${locked ? `
+                        <div class="exam-sample"><div class="font-extrabold text-sm mb-1">📝 Musterlösung</div><p class="text-sm leading-relaxed">${p.sample}</p></div>
+                        <div class="exam-rubric">
+                            <div class="font-extrabold text-sm mb-1">✔️ Selbstcheck – tippe an, was in deinem Text vorkommt (je 1 Punkt):</div>
+                            ${p.rubric.map((c, i) => `<button type="button" class="exam-rubric-item ${r[i] ? 'on' : ''}" onclick="toggleExamRubric('${key}', ${i})" aria-pressed="${r[i] ? 'true' : 'false'}"><i class="${r[i] ? 'fa-solid fa-square-check' : 'fa-regular fa-square'}"></i><span>${c}</span></button>`).join('')}
+                        </div>` : `<div class="text-[11px] text-slate-500 mt-1">Nach dem Prüfen siehst du eine Musterlösung und bewertest deinen Text selbst mit einer Checkliste.</div>`}`;
+            } else if (p.type === 'num') {
                 control = `
                     <div class="flex flex-wrap items-center gap-2">
                         ${p.prefix ? `<span class="font-mono-letter font-bold">${p.prefix}</span>` : ''}
@@ -327,7 +352,7 @@
 
         // Werte in Zahlenfelder setzen (nie als HTML)
         function examFillInputs(root) {
-            (root || $('exams-content')).querySelectorAll('input.exam-input').forEach(inp => {
+            (root || $('exams-content')).querySelectorAll('input.exam-input, textarea.exam-text').forEach(inp => {
                 const v = examState.answers[inp.dataset.key];
                 inp.value = v == null ? '' : v;
             });
@@ -353,7 +378,7 @@
             if (!examState) return;
             const ti = +el.dataset.key.split('-')[0];
             if (isLocked(ti)) return;
-            examState.answers[el.dataset.key] = String(el.value).slice(0, 40);
+            examState.answers[el.dataset.key] = String(el.value).slice(0, el.tagName === 'TEXTAREA' ? 2000 : 40);
             // nur Prüfen-Knopf und Zähler aktualisieren – das Feld behält den Fokus
             const box = $('exam-task-' + ti);
             const btn = box && box.querySelector('button[onclick^="checkExamTask"]');
@@ -394,13 +419,60 @@
             rerenderExamTask(+key.split('-')[0]);
         }
 
+        // Selbstcheck bei Schreibaufgaben: Kriterium an/aus – nach dem Abgeben wird das Ergebnis neu berechnet
+        function toggleExamRubric(key, i) {
+            if (!examState) return;
+            const ti = +key.split('-')[0];
+            if (!isLocked(ti)) return;
+            const r = examState.rubric[key] || (examState.rubric[key] = {});
+            r[i] = !r[i];
+            if (examState.submitted && examState.result) {
+                const st = examState;
+                st.result.points = st.ex.tasks.reduce((s, _, k) => s + taskScore(k), 0);
+                if (!st.result.peeks) {
+                    const best = examBest(), total = examTotal(st.ex), prev = best[st.key];
+                    if (!prev || st.result.points > prev.points) { best[st.key] = { points: st.result.points, total, date: new Date().toISOString().slice(0, 10) }; writeJSON(EXAM_STORE, best); }
+                }
+                const y = window.scrollY;
+                renderExam();
+                window.scrollTo(0, y);
+            } else {
+                rerenderExamTask(ti);
+            }
+        }
+
         // ---------- Abbildungen ----------
         function examFigure(fig) {
             if (fig.type === 'graph') return `<figure class="panel p-2">${examGraphSVG(fig, true)}</figure>`;
+            if (fig.type === 'bars') return `<figure class="panel p-2">${examBarsSVG(fig)}</figure>`;
             if (fig.type === 'graphs') {
                 return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${fig.items.map(it => `<figure class="panel p-2"><div class="text-xs font-extrabold text-slate-600 mb-1">Graph ${it.label}</div>${examGraphSVG(it, false)}</figure>`).join('')}</div>`;
             }
             return '';
+        }
+
+        // Säulendiagramm (z. B. Umfragen); Werte mit Einheit (suffix) über den Säulen
+        function examBarsSVG(d) {
+            const w = 560, h = 300, L = 46, B = h - 50, R = w - 14, T = 50;
+            const n = d.bars.length, slot = (R - L) / n, bw = slot * 0.56, step = d.step || 10, suf = d.suffix || '';
+            const sy = v => B - v / d.max * (B - T);
+            const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            let grid = '', bars = '';
+            for (let v = 0; v <= d.max + 1e-9; v += step) grid += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="#e2e8f0" /><text x="${L - 8}" y="${sy(v) + 4}" text-anchor="end" fill="#64748b">${v}</text>`;
+            d.bars.forEach(([label, v], i) => {
+                const x = L + i * slot + (slot - bw) / 2;
+                bars += `<rect x="${x.toFixed(1)}" y="${sy(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(B - sy(v)).toFixed(1)}" rx="6" fill="var(--ac, #e11d48)" opacity=".85" />`;
+                bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${(sy(v) - 6).toFixed(1)}" text-anchor="middle" font-weight="800" fill="#0f172a">${v}${esc(suf)}</text>`;
+                bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${B + 18}" text-anchor="middle" fill="#334155" font-size="11.5">${esc(label)}</text>`;
+            });
+            return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block" role="img" aria-label="${esc(d.title)}" style="font-size:12px;font-family:inherit">
+                <text x="${L}" y="20" font-weight="800" font-size="15" fill="#0f172a">${esc(d.title)}</text>
+                <text x="${L}" y="38" fill="#64748b" font-size="11">${esc(d.source || '')}</text>
+                ${grid}
+                <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#475569" stroke-width="1.5" />
+                ${bars}
+                <text x="${R}" y="${h - 6}" text-anchor="end" fill="#64748b" font-size="11">${esc(d.unit || '')}</text>
+            </svg>`;
         }
 
         function examGraphSVG(g, withNumbers) {

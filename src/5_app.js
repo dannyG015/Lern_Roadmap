@@ -4,7 +4,7 @@
         // Neue Fächer werden nur hier eingetragen.
         // ==========================================
         // Reihenfolge nie ändern – neue Fächer nur hinten anhängen (der Fortschritts-Code hängt davon ab).
-        const SUBJECT_ORDER = ['erdkunde', 'deutsch', 'chemie', 'mathe'];
+        const SUBJECT_ORDER = ['erdkunde', 'deutsch', 'chemie', 'mathe', 'pgw'];
         const SECTION_IDS = ['roadmap', 'visuals', 'analysis', 'exercises', 'exams', 'puzzle', 'cheatsheet', 'notes'];
 
         const SUBJECTS = {
@@ -116,6 +116,36 @@
                     ['notes', 'fa-pen-to-square', 'Notizen']
                 ],
                 renderVisuals: () => renderMatheLabor(0)
+            },
+            pgw: {
+                ready: pgwLevels.length > 0,
+                name: 'PGW', short: 'PGW', emoji: '🗳️',
+                icon: 'fa-landmark', headerIcon: 'fa-check-to-slot',
+                title: 'PGW 🗳️', subtitle: 'Wahlen • Bürgerbeteiligung in Hamburg • Mitbestimmung in der Schule',
+                chip: `${pgwLevels.length} Level • ${pgwLevels.reduce((s, l) => s + l.questions.length, 0)} Fragen`,
+                exam: PGW_EXAM,
+                desc: 'Operatoren, Wahlgrundsätze, warum Wahlen wichtig sind, Volksentscheid & Co. in Hamburg, Mitwirkung beurteilen, Schülervertretung, Demokratie im Schulalltag, Schaubilder und Texte schreiben.',
+                cta: 'PGW-Roadmap öffnen',
+                heroTitle: 'Deine PGW-Roadmap 🚀',
+                heroDesc: 'Neun Level – eines für jeden Punkt deiner Checkliste. Ohne Schulbuch zusammengestellt aus Grundgesetz, Hamburger Gesetzen und Materialien der politischen Bildung (bpb, hamburg.de).',
+                levels: pgwLevels,
+                exercises: pgwExercises,
+                exercisesBadge: 'Klausur-Vorbereitung PGW',
+                exercisesTitle: '20 Übungen: von Grundlagen bis Klausur',
+                exercisesDesc: 'Beantworte jede Aufgabe zuerst im Heft – achte auf den Operator! Die Musterlösung deckst du danach Schritt für Schritt auf. Farbe = Schwierigkeit: Grundlagen → Anwenden → Transfer → Klausur.',
+                puzzle: pgwPuzzle,
+                cheatsheet: pgwCheatsheet,
+                exams: pgwExams,
+                tabs: [
+                    ['roadmap', 'fa-map', 'Roadmap'],
+                    ['visuals', 'fa-check-to-slot', 'PGW-Labor'],
+                    ['exercises', 'fa-pen-ruler', '20 Übungen'],
+                    ['exams', 'fa-stopwatch', 'Probeklausuren'],
+                    ['puzzle', 'fa-puzzle-piece', 'Match-Puzzle'],
+                    ['cheatsheet', 'fa-file-invoice', 'Spickzettel'],
+                    ['notes', 'fa-pen-to-square', 'Notizen']
+                ],
+                renderVisuals: () => renderPgwLabor(0)
             }
         };
 
@@ -497,6 +527,7 @@
             $('modal-content-learn').innerHTML = renderLearnContent(activeLevel);
             if (typeof afterLearnRender === 'function') afterLearnRender($('modal-content-learn'));
             if (typeof matheAfterRender === 'function') matheAfterRender($('modal-content-learn'));
+            if (typeof pgwAfterRender === 'function') pgwAfterRender($('modal-content-learn'));
 
             buildModalQuiz();
             switchModalSubTab('learn');
