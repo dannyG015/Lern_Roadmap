@@ -72,7 +72,7 @@
                     <div>
                         <span class="chip">Finale der Roadmap</span>
                         <h2 class="text-2xl font-extrabold text-slate-800 mt-3 flex items-center gap-2"><i class="fa-solid fa-stopwatch accent-text"></i> Probeklausuren</h2>
-                        <p class="text-slate-600 text-sm mt-1">Wie eine echte Klassenarbeit – und bewusst nicht ganz leicht. Starte den Timer (mit Pause-Knopf) oder übe ohne Zeit. Zahlen tippst du ein, Terme und Gleichungen wählst du aus. Bei schweren Aufgaben hilft dir der 💡 Tipp.</p>
+                        <p class="text-slate-600 text-sm mt-1">Wie eine echte Klassenarbeit – und bewusst nicht ganz leicht. Starte den Timer (mit Pause-Knopf) oder übe ohne Zeit. ${SUBJECTS[currentSubject].examsHow || 'Zahlen tippst du ein, Terme und Gleichungen wählst du aus.'} Bei schweren Aufgaben hilft dir der 💡 Tipp.</p>
                     </div>
                     <div class="grid md:grid-cols-3 gap-4">
                         ${list.map((ex, i) => {
@@ -143,6 +143,10 @@
             const v = m[2] !== undefined ? +m[1] / +m[2] : +m[1];
             return isFinite(v) ? v : NaN;
         }
+        // Wort-Antworten: Groß-/Kleinschreibung und ß zählen (Rechtschreibung!), Leerzeichen und Auslassungspunkte nicht
+        function normWord(raw) {
+            return String(raw == null ? '' : raw).replace(/[…]|\.{2,}/g, ' ').replace(/[„“"'.,!?]/g, '').replace(/\s+/g, ' ').trim();
+        }
         function partAnswered(t, p) {
             const v = examState.answers[`${t}-${p}`];
             const min = examState.ex.tasks[t].parts[p].type === 'text' ? 10 : 1;
@@ -162,6 +166,7 @@
             const v = examState.answers[`${t}-${p}`];
             if (v === undefined || String(v).trim() === '') return false;
             if (part.type === 'num') return Math.abs(parseNum(v) - part.answer) <= (part.tol != null ? part.tol : 0.005);
+            if (part.type === 'word') return part.answers.some(a => normWord(a) === normWord(v));
             return +v === part.correct;
         }
         function taskScore(t) { return examState.ex.tasks[t].parts.reduce((s, p, i) => s + partPoints(t, i), 0); }
@@ -320,6 +325,16 @@
                         ${p.unit ? `<span class="text-sm text-slate-600">${p.unit}</span>` : ''}
                         ${locked && !ok ? `<span class="text-sm font-bold text-emerald-700">richtig: ${String(p.answer).replace('.', ',').replace('-', '−')}${p.unit ? ' ' + p.unit : ''}</span>` : ''}
                     </div>`;
+            } else if (p.type === 'word') {
+                control = `
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${p.prefix ? `<span class="text-sm font-bold text-slate-700">${p.prefix}</span>` : ''}
+                        <input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Antwort"
+                               class="exam-input exam-word ${locked ? (ok ? 'is-ok' : 'is-bad') : ''}" ${locked ? 'disabled' : ''}
+                               data-key="${key}" oninput="examInput(this)" placeholder="${p.placeholder || 'Wort'}">
+                        ${p.suffix ? `<span class="text-sm text-slate-600">${p.suffix}</span>` : ''}
+                        ${locked && !ok ? `<span class="text-sm font-bold text-emerald-700">richtig: ${p.answers[0]}</span>` : ''}
+                    </div>`;
             } else if (p.type === 'select') {
                 const order = st.orders[ti][pi];
                 control = `
@@ -378,7 +393,7 @@
             if (!examState) return;
             const ti = +el.dataset.key.split('-')[0];
             if (isLocked(ti)) return;
-            examState.answers[el.dataset.key] = String(el.value).slice(0, el.tagName === 'TEXTAREA' ? 2000 : 40);
+            examState.answers[el.dataset.key] = String(el.value).slice(0, el.tagName === 'TEXTAREA' ? 2000 : 60);
             // nur Prüfen-Knopf und Zähler aktualisieren – das Feld behält den Fokus
             const box = $('exam-task-' + ti);
             const btn = box && box.querySelector('button[onclick^="checkExamTask"]');
@@ -675,6 +690,7 @@
                 if (!prev || points > prev.points) { best[st.key] = { points, total, date: new Date().toISOString().slice(0, 10) }; writeJSON(EXAM_STORE, best); }
             }
             const doSubmit = () => {
+                if (examState !== st) return; // Klausur wurde inzwischen geschlossen
                 if (currentSubject !== st.subj) selectSubject(st.subj);
                 if (activeTab !== 'exams') switchTab('exams'); else renderExam();
                 window.scrollTo({ top: 0, behavior: 'smooth' });

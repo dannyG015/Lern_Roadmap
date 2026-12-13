@@ -1,6 +1,6 @@
 # EduMaster
 
-Lern-App für die 8. Klasse (Erdkunde · Deutsch · Chemie · Mathe · PGW) – gelernt wird **auf dem iPad**, online über **GitHub Pages**.
+Lern-App für die 8. Klasse (Erdkunde · Deutsch · Chemie · Mathe · PGW · Deutsch Grammatik) – gelernt wird **auf dem iPad**, online über **GitHub Pages**.
 Gepflegt wird sie mit der **Werkbank** (`D:\Apps\Werkbank`, App-Kennung `edumaster`).
 
 ## Aufbau
@@ -19,6 +19,11 @@ EduMaster\
 │   ├── 3f_data_pgw.js      PGW: 9 Level, 20 Übungen, Puzzle, Spickzettel (Checkliste; Quellen: GG, HmbSG, bpb, hamburg.de)
 │   ├── 3g_pgw_labor.js     PGW-Labor (Wahl-Detektiv, Stimmzettel Hamburg, Volksentscheid-Spiel, Schule, Operatoren, Text-Check)
 │   ├── 3h_data_pgw_klausuren.js    PGW: 3 Probeklausuren (je 45 min, 40 Punkte, mit Schreibaufgabe)
+│   ├── 3i_data_grammatik.js        Deutsch Grammatik (Fach-Schlüssel `grammatik`): 7 Level, 15 Übungen, Puzzle, Spickzettel
+│   │                               (Konjunktiv I/II, würde-Form, indirekte Rede, das/dass, Rechtschreibung, Groß/klein;
+│   │                               Quellen: amtliches Regelwerk des Rats für deutsche Rechtschreibung, Duden)
+│   ├── 3j_grammatik_labor.js       Grammatik-Labor (Konjunktiv-Maschine, Indirekte-Rede-Baukasten, Rechtschreib-Blitz)
+│   ├── 3k_data_grammatik_klausuren.js  Grammatik: 2 Probeklausuren (je 35 min, 30 Punkte, bewusst schlanker)
 │   ├── 4_labor_original.js Geo-Labor, DIN-5008-Trainer, Unterlagen-Analyse
 │   ├── 5_app.js            Navigation, Roadmap, Quiz, Videos, Fortschritts-Code
 │   ├── 5b_feedback.js      Feedback-Dialog
@@ -35,7 +40,7 @@ EduMaster\
 
 ```
 python tools\build.py        # nur bauen
-python tools\check_app.py    # bauen + 44 Prüfungen (Daten, Syntax, Sicherheit, iPad)
+python tools\check_app.py    # bauen + 50 Prüfungen (Daten, Syntax, Sicherheit, iPad)
 ```
 
 ## Veröffentlichen (GitHub Pages)
@@ -52,7 +57,10 @@ Jedes neue Kapitel bekommt am Ende der Roadmap **2–3 Probeklausuren** (Reiter 
 Erdkunde, Deutsch und Chemie bleiben bewusst ohne.
 
 - Antworten iPad-tauglich: **Zahlen eintippen** (`num`), Terme/Gleichungen/Begriffe **auswählen** (`choice`, `select`).
-- **Schreibaufgaben** (`text`, z. B. in PGW): freier Text, nach dem Prüfen Musterlösung und **Selbstcheck** – je abgehaktem
+- **Wörter eintippen** (`word`, z. B. in Grammatik): `answers` ist eine Liste erlaubter Schreibungen. Groß-/Kleinschreibung
+  und ß zählen, Leerzeichen, Satzzeichen und Auslassungspunkte nicht. Autokorrektur und Großschreib-Automatik sind aus.
+  Optional `prefix`/`suffix` (z. B. das Pronomen vor dem Feld) und `placeholder`.
+- **Schreibaufgaben** (`text`, z. B. in PGW und Grammatik): freier Text, nach dem Prüfen Musterlösung und **Selbstcheck** – je abgehaktem
   Merkmal ein Punkt (`rubric`, so viele Einträge wie Punkte). Die Note passt sich auch nach dem Abgeben noch an.
 - Abbildungen: Graphen (`graph`, `graphs`) und Säulendiagramme (`bars`).
 - **Abgeben jederzeit** – auch mit leeren oder falschen Antworten (eigener Dialog „Klausur jetzt abgeben?“).

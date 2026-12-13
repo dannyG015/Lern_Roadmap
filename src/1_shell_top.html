@@ -62,6 +62,10 @@
             --ac: #e11d48; --ac-strong: #be123c; --ac-soft: #fff1f2; --ac-soft-2: #fecdd3;
             --ac-grad: linear-gradient(135deg, #f43f5e 0%, #db2777 100%);
         }
+        .t-grammatik {
+            --ac: #16a34a; --ac-strong: #15803d; --ac-soft: #f0fdf4; --ac-soft-2: #bbf7d0;
+            --ac-grad: linear-gradient(135deg, #22c55e 0%, #059669 100%);
+        }
 
         html { -webkit-text-size-adjust: 100%; }
         body {
@@ -442,6 +446,7 @@
         .exam-input, .exam-select { min-height: 44px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff; padding: .5rem .8rem; font-size: 16px; font-weight: 700; color: var(--ink); }
         .exam-input { width: 8.5rem; font-family: 'Fira Code', ui-monospace, monospace; }
         .exam-select { min-width: 12rem; max-width: 100%; }
+        .exam-input.exam-word { width: 13rem; max-width: 100%; font-family: inherit; }
         .exam-input:focus, .exam-select:focus { outline: none; border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-soft-2); }
         .exam-input.is-ok, .exam-select.is-ok { border-color: #10b981; background: #ecfdf5; color: #065f46; }
         .exam-input.is-bad, .exam-select.is-bad { border-color: #f43f5e; background: #fff1f2; color: #9f1239; }
@@ -529,6 +534,23 @@
         .pgw-sum.ok { background: #d1fae5; color: #065f46; } .pgw-sum.bad { background: #ffe4e6; color: #9f1239; }
         .pgw-step-chip { text-align: center; padding: .5rem; border-radius: 12px; font-size: .78rem; font-weight: 800; background: #f1f5f9; color: #64748b; }
         .pgw-step-chip.on { background: var(--ac); color: #fff; } .pgw-step-chip.done { background: #d1fae5; color: #065f46; }
+        /* Deutsch-Grammatik-Labor */
+        .gram-chip { min-height: 40px; padding: .4rem .9rem; border-radius: 999px; border: 1.5px solid var(--ac-soft-2); background: #fff; font-weight: 800; font-size: .85rem; color: var(--ink-2); }
+        .gram-chip.on { background: var(--ac-grad); color: #fff; border-color: transparent; }
+        .gram-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9rem; min-width: 640px; }
+        .gram-table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
+        .gram-table td { padding: .5rem; border-bottom: 1px solid var(--line); font-weight: 600; vertical-align: top; }
+        .gram-table td small { display: block; font-size: .68rem; font-weight: 700; color: var(--muted); }
+        .gram-table td.same { color: #94a3b8; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+        .gram-table td.same small { text-decoration: none; display: block; }
+        .gram-table td.ok { color: var(--ac-strong); }
+        .gram-table td.pick { background: var(--ac-soft); color: var(--ac-strong); font-weight: 800; border-radius: 10px; }
+        .gram-direct { padding: 1rem 1.1rem; border-radius: 16px; background: var(--ac-soft); border: 1px solid var(--ac-soft-2); font-size: 1rem; font-weight: 700; color: var(--ink); line-height: 1.5; }
+        .gram-build { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-size: 1.05rem; font-weight: 700; line-height: 2.2; }
+        .gram-slot { min-width: 7rem; }
+        .gram-gap { display: inline-block; min-width: 3.5rem; padding: 0 .4rem; border-bottom: 3px solid var(--ac); color: var(--ac-strong); font-weight: 800; text-align: center; }
+        .gram-gap.ok { color: #047857; border-color: #10b981; }
+        .gram-gap.bad { color: #047857; border-color: #f43f5e; }
         .pgw-op { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 800; text-align: center; padding: 1.2rem; border-radius: 20px; background: var(--ac-soft); color: var(--ac-strong); }
         @media (pointer: coarse) { .pgw-step { width: 44px; height: 44px; } }
         /* Eigener Bestätigungs-Dialog */
@@ -633,7 +655,7 @@
                     <h3 class="text-lg font-extrabold">Deine Fächer</h3>
                     <span class="text-xs text-slate-500 font-semibold hidden sm:block">Tippe auf ein Fach, um zu starten</span>
                 </div>
-                <div id="subject-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"></div>
+                <div id="subject-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
             </div>
 
             <div class="glass rounded-[24px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

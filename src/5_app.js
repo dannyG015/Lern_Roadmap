@@ -4,7 +4,7 @@
         // Neue Fächer werden nur hier eingetragen.
         // ==========================================
         // Reihenfolge nie ändern – neue Fächer nur hinten anhängen (der Fortschritts-Code hängt davon ab).
-        const SUBJECT_ORDER = ['erdkunde', 'deutsch', 'chemie', 'mathe', 'pgw'];
+        const SUBJECT_ORDER = ['erdkunde', 'deutsch', 'chemie', 'mathe', 'pgw', 'grammatik'];
         const SECTION_IDS = ['roadmap', 'visuals', 'analysis', 'exercises', 'exams', 'puzzle', 'cheatsheet', 'notes'];
 
         const SUBJECTS = {
@@ -136,6 +136,7 @@
                 puzzle: pgwPuzzle,
                 cheatsheet: pgwCheatsheet,
                 exams: pgwExams,
+                examsHow: 'Zahlen tippst du ein, Antworten wählst du aus – und bei der Schreibaufgabe bewertest du dich selbst.',
                 tabs: [
                     ['roadmap', 'fa-map', 'Roadmap'],
                     ['visuals', 'fa-check-to-slot', 'PGW-Labor'],
@@ -146,6 +147,37 @@
                     ['notes', 'fa-pen-to-square', 'Notizen']
                 ],
                 renderVisuals: () => renderPgwLabor(0)
+            },
+            grammatik: {
+                ready: grammatikLevels.length > 0,
+                name: 'Deutsch Grammatik', short: 'Grammatik', emoji: '✍️',
+                icon: 'fa-spell-check', headerIcon: 'fa-spell-check',
+                title: 'Deutsch Grammatik ✍️', brand: 'Grammatik ✍️', subtitle: 'Konjunktiv & indirekte Rede • das/dass • Rechtschreibung',
+                chip: `${grammatikLevels.length} Level • ${grammatikLevels.reduce((s, l) => s + l.questions.length, 0)} Fragen`,
+                exam: GRAMMATIK_EXAM,
+                desc: 'Indikativ, Konjunktiv I und II, würde-Form, indirekte Rede, das oder dass, Doppelkonsonanten, i oder ie, s/ss/ß, Nominalisierung und Superlativ mit „am“.',
+                cta: 'Grammatik-Roadmap öffnen',
+                heroTitle: 'Deine Grammatik-Roadmap 🚀',
+                heroDesc: 'Sieben Level zu deiner Themenliste – kompakt: einfache Erklärung, Merksatz, Regeln mit Beispielen, Erklärvideos und ein Quiz. Grundlage: amtliches Regelwerk der deutschen Rechtschreibung und Duden-Grammatik.',
+                levels: grammatikLevels,
+                exercises: grammatikExercises,
+                exercisesBadge: 'Klausur-Vorbereitung Deutsch',
+                exercisesTitle: '15 Übungen: von Grundlagen bis Klausur',
+                exercisesDesc: 'Löse jede Aufgabe zuerst im Heft. Die Musterlösung deckst du danach Schritt für Schritt auf. Farbe = Schwierigkeit: Grundlagen → Anwenden → Transfer → Klausur.',
+                puzzle: grammatikPuzzle,
+                cheatsheet: grammatikCheatsheet,
+                exams: grammatikExams,
+                examsHow: 'Wörter tippst du ein – dabei zählt jeder Buchstabe, auch groß/klein und ß. Alles andere wählst du aus.',
+                tabs: [
+                    ['roadmap', 'fa-map', 'Roadmap'],
+                    ['visuals', 'fa-gears', 'Grammatik-Labor'],
+                    ['exercises', 'fa-pen-ruler', '15 Übungen'],
+                    ['exams', 'fa-stopwatch', 'Probeklausuren'],
+                    ['puzzle', 'fa-puzzle-piece', 'Match-Puzzle'],
+                    ['cheatsheet', 'fa-file-invoice', 'Spickzettel'],
+                    ['notes', 'fa-pen-to-square', 'Notizen']
+                ],
+                renderVisuals: () => renderGrammatikLabor(0)
             }
         };
 
@@ -367,7 +399,7 @@
             $('btn-back-dashboard').classList.remove('hidden');
             $('subject-switch').classList.remove('hidden');
             $('nav-tabs-wrap').classList.remove('hidden');
-            $('brand-title').textContent = s.title;
+            $('brand-title').textContent = s.brand || s.title;
             $('brand-icon').className = 'fa-solid ' + s.headerIcon;
 
             renderSubjectSwitch();
@@ -392,7 +424,7 @@
                 return `
                     <button type="button" class="seg-btn t-${k} ${active ? 'active' : ''} ${s.ready ? '' : 'is-locked'}"
                             onclick="switchSubject('${k}')" title="${s.name}${s.ready ? '' : ' (in Vorbereitung)'}" aria-pressed="${active}">
-                        <span>${s.emoji}</span><span class="hidden lg:inline">${s.short}</span>
+                        <span>${s.emoji}</span><span class="hidden xl:inline">${s.short}</span>
                         ${s.ready ? '' : '<i class="fa-solid fa-lock text-[9px]"></i>'}
                     </button>
                 `;
